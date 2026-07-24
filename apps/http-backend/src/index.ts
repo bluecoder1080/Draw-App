@@ -1,11 +1,9 @@
-import dotenv from "dotenv";
 import mongoose from "mongoose";
 import app from "./app.js";
+import { env } from "./config/env.js";
 
-dotenv.config({ path: "./src/.env" });
-
-const port = Number(process.env.PORT) || 5000;
-const mongoUri = process.env.MONGO_URI;
+const port = env.port;
+const mongoUri = env.mongoUri;
 
 if (!mongoUri) {
   throw new Error("MONGO_URI is not defined in the environment");
