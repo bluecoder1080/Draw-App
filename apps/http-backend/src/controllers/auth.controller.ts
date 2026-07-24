@@ -1,12 +1,24 @@
-// controllers/auth.controller.js
+import bcrypt from "bcrypt";
+import type { Request, Response } from "express";
+import User from "../models/user.model.js";
+import generateToken from "../utils/generateToken.js";
 
-const bcrypt = require("bcrypt");
-const User = require("../models/user.model");
-const generateToken = require("../utils/generateToken");
+interface AuthBody {
+  name?: string;
+  email?: string;
+  password?: string;
+}
 
-const signup = async (req, res) => {
+const signup = async (req: Request, res: Response) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body as AuthBody;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email and password are required",
+      });
+    }
 
     const exists = await User.findOne({ email });
 
@@ -25,7 +37,7 @@ const signup = async (req, res) => {
       password: hashedPassword,
     });
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id.toString());
 
     res.status(201).json({
       success: true,
@@ -37,17 +49,27 @@ const signup = async (req, res) => {
         email: user.email,
       },
     });
-  } catch (err) {
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Something went wrong";
+
     res.status(500).json({
       success: false,
-      message: err.message,
+      message,
     });
   }
 };
 
-const signin = async (req, res) => {
+const signin = async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body as AuthBody;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required",
+      });
+    }
 
     const user = await User.findOne({ email });
 
@@ -58,10 +80,7 @@ const signin = async (req, res) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
       return res.status(401).json({
@@ -70,7 +89,7 @@ const signin = async (req, res) => {
       });
     }
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id.toString());
 
     res.json({
       success: true,
@@ -82,15 +101,16 @@ const signin = async (req, res) => {
         email: user.email,
       },
     });
-  } catch (err) {
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Something went wrong";
+
     res.status(500).json({
       success: false,
-      message: err.message,
+      message,
     });
   }
 };
 
-module.exports = {
-  signup,
-  signin,
-};
+export { signup, signin };
+export default { signup, signin };

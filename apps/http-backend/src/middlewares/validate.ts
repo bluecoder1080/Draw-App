@@ -1,7 +1,8 @@
-// middlewares/validate.js
+import type { NextFunction, Request, Response } from "express";
+import { z, type ZodTypeAny } from "zod";
 
-const validate = (schema) => {
-  return (req, res, next) => {
+const validate = (schema: ZodTypeAny) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse({
       body: req.body,
     });
@@ -13,10 +14,11 @@ const validate = (schema) => {
       });
     }
 
-    req.body = result.data.body;
+    const parsedBody = result.data as { body: unknown };
+    req.body = parsedBody.body;
 
     next();
   };
 };
 
-module.exports = validate;
+export default validate;

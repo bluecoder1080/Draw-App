@@ -1,31 +1,11 @@
-// routes/auth.routes.js
+import express, { type Router } from "express";
+import validate from "../middlewares/validate.js";
+import { signinSchema, signupSchema } from "../validations/auth.validation.js";
+import { signin, signup } from "../controllers/auth.controller.js";
 
-const express = require("express");
+const router: Router = express.Router();
 
-const router = express.Router();
+router.post("/signup", validate(signupSchema), signup);
+router.post("/signin", validate(signinSchema), signin);
 
-const validate = require("../middlewares/validate");
-
-const {
-  signupSchema,
-  signinSchema,
-} = require("../validations/auth.validation");
-
-const {
-  signup,
-  signin,
-} = require("../controllers/auth.controller");
-
-router.post(
-  "/signup",
-  validate(signupSchema),
-  signup
-);
-
-router.post(
-  "/signin",
-  validate(signinSchema),
-  signin
-);
-
-module.exports = router;
+export default router;
